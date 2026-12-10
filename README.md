@@ -1,15 +1,21 @@
 # EJERCICIO 6
-CREATE DATABASE IAW CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS IAW CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER IF NOT EXISTS 'php'@'localhost' IDENTIFIED BY 'clave_php_123';
+GRANT SELECT, INSERT, UPDATE, DELETE ON IAW.* TO 'php'@'localhost';
+FLUSH PRIVILEGES;
+
 USE IAW;
 
-CREATE TABLE usuario (
+CREATE TABLE IF NOT EXISTS usuario (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     rol VARCHAR(20) NOT NULL DEFAULT 'usuario'
 );
 
-CREATE USER 'php'@'localhost' IDENTIFIED BY 'tu_clave_php';
-GRANT SELECT, INSERT, UPDATE, DELETE ON IAW.* TO 'php'@'localhost';
-FLUSH PRIVILEGES;
-EXIT;
+INSERT INTO usuario (nombre, password, rol)
+VALUES ('Admin', SHA2('1234', 256), 'admin')
+ON DUPLICATE KEY UPDATE
+    password = VALUES(password),
+    rol = VALUES(rol);
