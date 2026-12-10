@@ -1,5 +1,6 @@
 <?php
 require_once "auth-log.php";
+require_once "conexion.php";
 
 $mensaje = "";
 
@@ -13,33 +14,25 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     $userInput = trim($_POST["usuario"]);
     $passInput = trim($_POST["password"]);
-    $valido = false;
 
-    if (file_exists("datos/usuarios.txt")) {
-        $lineas = file("datos/usuarios.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        foreach ($lineas as $linea) {
-            $partes = explode(":", $linea);
-            if (count($partes) == 2) {
-                $u = trim($partes[0]);
-                $p = trim($partes[1]);
-                if ($u == $userInput && $p == $passInput) {
-                    $valido = true;
-                    break;
-                }
-            }
+    $sql = "SELECT id, nombre, password, rol FROM usuario WHERE nombre = '$userInput'";
+    $resultado = mysqli_query($conexion, $sql);
+
+    if ($resultado && mysqli_num_rows($resultado) == 1) {
+        $fila = mysqli_fetch_assoc($resultado);
+        if (password_verify($passInput, $fila["password"])) {
+            $_SESSION["usuario"] = $fila["nombre"];
+            $_SESSION["rol"] = $fila["rol"];
+            registrarLog("Login correcto", "Usuario: " . $fila["nombre"]);
+            header("Location: index.php");
+            exit;
         }
     }
 
-    if ($valido) {
-        $_SESSION["usuario"] = $userInput;
-        registrarLog("Login correcto", "Usuario: " . $userInput);
-        header("Location: index.php");
-        exit;
-    } else {
-        $_SESSION["usuario"] = "invitado";
-        registrarLog("Login fallido", "Intento con usuario: " . $userInput);
-        $mensaje = "Usuario o contraseña incorrectos.";
-    }
+    $_SESSION["usuario"] = "invitado";
+    $_SESSION["rol"] = "invitado";
+    registrarLog("Login fallido", "Intento con usuario: " . $userInput);
+    $mensaje = "Usuario o contraseña incorrectos.";
 }
 ?>
 <!DOCTYPE html>
