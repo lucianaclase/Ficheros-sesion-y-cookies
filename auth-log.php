@@ -3,8 +3,11 @@ if (!isset($_SESSION)) {
     session_start();
 }
 
+require_once __DIR__ . "/conexion.php";
+
 if (!isset($_SESSION["usuario"])) {
     $_SESSION["usuario"] = "invitado";
+    $_SESSION["rol"] = "invitado";
 }
 
 function registrarLog($accion, $datos = "") {
